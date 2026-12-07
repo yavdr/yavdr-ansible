@@ -81,6 +81,24 @@
       - xorg
     state: present
 
+- name: Check /etc/yavdr/autoinstalled if a nvidia driver has been installed
+  ansible.builtin.lineinfile:
+    name: /etc/yavdr/autoinstalled
+    regexp: ".*nvidia.*"
+    state: absent
+  check_mode: true
+  register: nvidia_driver_detected
+
+- name: Set_fact | nvidia_driver_installed
+  ansible.builtin.set_fact:
+    nvidia_driver_installed: "{{ nvidia_driver_detected.changed | bool }}"
+
+- name: Apt | handle nouveau if nvidia driver was installed
+  ansible.builtin.apt:
+    name:
+      - xserver-xorg-video-nouveau
+    state: "{{ 'absent' if nvidia_driver_installed else 'present' }}"
+
 - name: Apt | install intel xorg driver
   ansible.builtin.apt:
     name:
