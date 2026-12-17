@@ -27,7 +27,7 @@
 - name: Set gpu facts
   ansible.builtin.set_fact:
     nvidia_detected: "{{ ansible_facts['nvidia_detected'] | default(ansible_facts['ansible_local']['hardware_detected']['nvidia_detected']) }}"
-    nvidia_driver_installed: "{{ nvidia_driver_installed | default(ansible_facts['ansible_local']['hardware_detected']['nvidia_driver_installed']) }}"
+    nvidia_driver_detected: "{{ nvidia_driver_detected | default(ansible_facts['ansible_local']['hardware_detected']['nvidia_driver_detected']) }}"
     intel_detected: "{{ ansible_facts['intel_detected'] | default(ansible_facts['ansible_local']['hardware_detected']['intel_detected']) }}"
     amd_detected: "{{ ansible_facts['amd_detected'] | default(ansible_facts['ansible_local']['hardware_detected']['amd_detected']) }}"
 
@@ -95,7 +95,7 @@
     dest: /etc/X11/xorg.conf.d/20-nouveau.conf
     mode: '0644'
   when:
-    - nvidia_detected | bool and not nvidia_driver_installed
+    - nvidia_detected | bool and not nvidia_driver_detected
 
 - name: Intel xorg config snippet
   ansible.builtin.template:

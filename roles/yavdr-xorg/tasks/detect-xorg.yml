@@ -57,22 +57,10 @@
     path: /etc/X11/xorg.conf.d/20-amd.conf
     state: absent
 
-- name: Check /etc/yavdr/autoinstalled if a nvidia driver has been installed
-  ansible.builtin.lineinfile:
-    name: /etc/yavdr/autoinstalled
-    regexp: ".*nvidia.*"
-    state: absent
-  check_mode: true
-  register: nvidia_driver_detected
-
-- name: Set_fact | nvidia_driver_installed
-  ansible.builtin.set_fact:
-    nvidia_driver_installed: "{{ nvidia_driver_detected.changed | bool }}"
-
 - name: Unload nouveau driver, replace with nvidia
   when:
     - nvidia_detected | bool
-    - nvidia_driver_installed | bool
+    - nvidia_driver_detected | bool
     - '"nouveau" in ansible_facts.modules'
   block:
     - name: Unbind vconsole
@@ -168,10 +156,6 @@
   changed_when: false
   failed_when: false
 
-- name: Set nvidia_driver_detected variable
-  ansible.builtin.set_fact:
-    nvidia_driver_installed: "{{ nvidia_smi.rc == 0 | bool | default(false) }}"
-
 - name: VDR-config | create softhddevice.conf if it doesn't exist yet
   ansible.builtin.lineinfile:
     path: /etc/vdr/conf.avail/softhddevice.conf
@@ -195,7 +179,7 @@
     state: present
     regexp: "^-v .*"
     line: "-v {{ softhddevice_vaapi_output_method | default('va-api-egl') }}"
-  when: (intel_detected or amd_detected or (nvidia_detected and not nvidia_driver_installed))
+  when: (intel_detected or amd_detected or (nvidia_detected and not nvidia_driver_detected))
 
 - name: VDR-config | set nvdec-egl video output method for softhddevice
   ansible.builtin.lineinfile:
@@ -203,7 +187,7 @@
     state: present
     regexp: "^-v .*"
     line: "-v nvdec-egl"
-  when: (ansible_facts.nvidia_detected and nvidia_driver_installed)
+  when: (ansible_facts.nvidia_detected and nvidia_driver_detected)
 
 
 - name: Configure vdr-plugin-vaapivideo
@@ -226,6 +210,6 @@
 
 - name: Write variables for detected hardware
   ansible.builtin.copy:
-    content: '{{ {"nvidia_detected": ansible_facts.nvidia_detected, "nvidia_driver_installed": nvidia_driver_installed, "intel_detected": ansible_facts.intel_detected, "amd_detected": ansible_facts.amd_detected} | to_nice_json }}'
+    content: '{{ {"nvidia_detected": ansible_facts.nvidia_detected, "nvidia_driver_detected": nvidia_driver_detected, "intel_detected": ansible_facts.intel_detected, "amd_detected": ansible_facts.amd_detected} | to_nice_json }}'
     dest: /etc/ansible/facts.d/hardware_detected.fact
     mode: "0644"
