@@ -1,0 +1,38 @@
+- name: NVIDIA | collect apt facts
+  ansible.builtin.package_facts:
+    manager: apt
+ 
+- name: NVIDIA | lookup installed driver packages
+  ansible.builtin.set_fact:
+    nvidia_driver_packages: >-
+      {{ ansible_facts.packages.keys()
+         | select('match', '^nvidia-driver-[0-9]+')
+         | list }}
+ 
+- name: NVIDIA | has the kernel module been loaded?
+  ansible.builtin.stat:
+    path: /proc/driver/nvidia/version
+  register: nvidia_proc_version
+ 
+- name: NVIDIA | run nvidia-smi
+  ansible.builtin.command:
+    argv: [timeout, "30", nvidia-smi, "-L"]
+  register: nvidia_smi_result
+  changed_when: false
+  failed_when: false
+  check_mode: false
+ 
+- name: NVIDIA | set the state
+  ansible.builtin.set_fact:
+    nvidia_driver_detected: >-
+      {{ (nvidia_driver_packages | length > 0)
+         and nvidia_proc_version.stat.exists
+         and (nvidia_smi_result.rc | default(1)) == 0 }}
+ 
+- name: NVIDIA | show state
+  ansible.builtin.debug:
+    msg:
+      - "nvidia_driver_detected: {{ nvidia_driver_detected }}"
+      - "Pakete: {{ nvidia_driver_packages }}"
+      - "nvidia-smi rc: {{ nvidia_smi_result.rc | default('n/a') }}"
+ 
