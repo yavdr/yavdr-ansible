@@ -2860,6 +2860,29 @@ The role ~yavdr-remote~ sets up the foundation for using eventlircd, lircd2uinpu
 *** default variables
 #+BEGIN_SRC yaml :tangle roles/yavdr-remote/defaults/main.yml :mkdirp yes :padline no
 lircd0_socket: /var/run/lirc/lircd0
+
+# driver specific entries for /etc/rc_maps.cfg. Setting rc_maps replaces the whole list, so an own keymap takes
+# the place of the default one, e.g.
+# rc_maps:
+#   - driver: mceusb
+#     table: rc-rc6-mce
+#     file: /etc/rc_keymaps/my_remote.toml
+rc_maps:
+  - driver: ite-cir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+  - driver: nuvoton-cir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+  - driver: serial_ir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+  - driver: mceusb
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/HOPLOrc6
+  - driver: gpio_ir_recv
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
 #+END_SRC
 *** tasks
 #+BEGIN_SRC yaml :tangle roles/yavdr-remote/tasks/main.yml :mkdirp yes :padline no
@@ -2994,11 +3017,9 @@ ExecStopPost=/usr/bin/lircd2uinput-remove /var/run/lirc/lircd0
 # devices supported by the linux kernel
 
 #driver table                    file
-ite-cir     rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-nuvoton-cir rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-serial_ir   rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-mceusb      rc-rc6-mce          /lib/udev/rc_keymaps/HOPLOrc6
-gpio_ir_recv rc-rc6-mce         /lib/udev/rc_keymaps/rc-rc6-mce
+{% for map in rc_maps %}
+{{ '%-31s %s' | format('%-11s %s' | format(map.driver, map.table), map.file) }}
+{% endfor %}
 
 # Hauppauge PVR 350
 ir-kbd-i2c  rc-hauppauge	/lib/udev/rc_keymaps/rc-hauppauge

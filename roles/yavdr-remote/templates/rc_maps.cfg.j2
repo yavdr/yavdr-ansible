@@ -31,11 +31,9 @@
 # devices supported by the linux kernel
 
 #driver table                    file
-ite-cir     rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-nuvoton-cir rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-serial_ir   rc-rc6-mce          /lib/udev/rc_keymaps/rc-rc6-mce
-mceusb      rc-rc6-mce          /lib/udev/rc_keymaps/HOPLOrc6
-gpio_ir_recv rc-rc6-mce         /lib/udev/rc_keymaps/rc-rc6-mce
+{% for map in rc_maps %}
+{{ '%-31s %s' | format('%-11s %s' | format(map.driver, map.table), map.file) }}
+{% endfor %}
 
 # Hauppauge PVR 350
 ir-kbd-i2c  rc-hauppauge	/lib/udev/rc_keymaps/rc-hauppauge
