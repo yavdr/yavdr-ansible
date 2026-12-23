@@ -1665,6 +1665,9 @@ streamdev_client_remote_ip: ''
 # list of additional debian packages to install
 vdr_plugins: []
 
+# options for markad when started from the recordings menu
+vdr_markad_options: '-O'
+
 #+end_src
 *** tasks
 **** install the basic vdr packages
@@ -2175,13 +2178,13 @@ SHUTDOWNCMD="{{ vdr_shutdown_command }}"
 {{ "Shutdown system" | translate }} : echo "/usr/bin/lircd2uinput-send KEY_POWER2" | at now
 #+end_src
 **** reccmds.removemarks.conf
-This is a snippet for the reccmds.conf. It adds some actions to remove marks, resume and index files.
+This is a snippet for the reccmds.conf. It adds some actions to remove marks, resume and index files. The options for the markad entry can be set in the variable ~{{vdr_markad_options}}~.
 #+begin_src jinja2 :tangle roles/vdr/templates/reccmds.removemarks.conf.j2
 {{ ansible_managed | comment }}
 {{ "Remove marks" | translate }} : /usr/local/bin/removemarks
 {{ "Remove Index-File" | translate }} : /usr/local/bin/removeindex
 {{ "Remove resume file" | translate }} : /usr/local/bin/removeresume
-{{ "Mark advertisements" | translate }} : /usr/bin/markad -O "$1" after
+{{ "Mark advertisements" | translate }} : /usr/bin/markad --background {{ vdr_markad_options }} nice
 #+end_src
 **** reccmds.searchrepeats.conf
 This is a snippet
