@@ -6,7 +6,7 @@ Type=simple
 PassEnvironment=DISPLAY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS
 Environment=LIRC_SOCKET_PATH=/run/lirc/lircd
 ExecStartPre=-/usr/bin/set-kodi-display
-ExecStart={{ kodi_as_flatpak | ternary("/usr/bin/flatpak run tv.kodi.Kodi", "/usr/bin/kodi") }}
+ExecStart={{ kodi_as_flatpak | ternary("/usr/bin/flatpak run tv.kodi.Kodi", "/usr/bin/kodi") }}{{ ' ' ~ kodi_options if kodi_options else '' }}
 ExecStop=/bin/bash -c "[ -n \"$MAINPID\"  ] || exit 0; {{ kodi_as_flatpak | ternary("/usr/bin/flatpak run --command=kodi-send tv.kodi.Kodi", "/usr/bin/kodi-send")  }} --action=QUIT; while ps -p $MAINPID -o comm=; do sleep .25; done"
 TimeoutStopSec=10
 SuccessExitStatus=0 127 SIGKILL
