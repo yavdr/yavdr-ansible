@@ -60,6 +60,15 @@
   tags:
     - config
 
+- name: Copy custom keymaps
+  ansible.builtin.get_url:
+    url: "{{ item }}"
+    dest: "/etc/rc_maps/{{ item | basename }}"
+    mode: "0644"
+    owner: root
+    group: root
+  loop: "{{ custom_keymaps }}"
+
 - name: Expand template for /etc/rc_maps.cfg
   ansible.builtin.template:
     src: templates/rc_maps.cfg.j2

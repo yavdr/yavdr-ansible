@@ -1,1 +1,93 @@
 lircd0_socket: /var/run/lirc/lircd0
+
+
+# add urls for custom keymaps that should be copied to /etc/rc_keymaps/
+# for example: https://example.com/keymaps/my-rc6 or file:///home/user/keymaps/my-rc6
+custom_keymaps: []
+
+# you can customize the entries in /etc/rc_maps.cfg by overriding the values in this list:
+
+rc_maps:
+  - driver: ite-cir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+    description: modern CIR receivers like on the later Intel NUCs
+
+  - driver: nuvoton-cir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+    description: older CIR receivers like on Intel DH-67BL and early NUCs
+
+  - driver: serial_ir
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+    description: serial receivers like the original Atric
+
+  - driver: mceusb
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/HOPLOrc6
+    description: Microsoft Media Center remote controls
+
+  - driver: gpio_ir_recv
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+    description: for TSOPs hooked up to GPIO pins like on the Raspberry Pi
+
+  - driver: ir-kbd-i2c
+    table: rc-hauppauge
+    file: /lib/udev/rc_keymaps/rc-hauppauge
+    description: Hauppauge PVR 350 and similar cards
+
+  # imon receivers
+  - driver: imon
+    table: rc-imon-mce
+    file: /lib/udev/rc_keymaps/rc-imon-mce
+
+  - driver: imon
+    table: rc-imon-pad
+    file: /lib/udev/rc_keymaps/rc-imon-pad
+
+  # TT-1500/1501
+  - driver: budget_ci
+    table: rc-tt-1500
+    file: /lib/udev/rc_keymaps/rc-tt-1501
+
+  - driver: "*"
+    table: rc-tt-1500
+    file: /lib/udev/rc_keymaps/rc-tt-1500
+
+  # Skystarhd2
+  - driver: mantis_core
+    table: "*"
+    file: /lib/udev/rc_keymaps/skystarhd2
+
+  # Medion X10
+  - driver: ati_remote
+    table: rc-medion-x10
+    file: /lib/udev/rc_keymaps/rc-medion-x10
+  - driver: ati_remote
+    table: rc-medion-x10-or2x
+    file: /lib/udev/rc_keymaps/rc-medion-x10-or2x
+  - driver: ati_remote
+    table: rc-medion-x10-digitainer
+    file: /lib/udev/rc_keymaps/rc-medion-x10-digitainer
+
+
+  - driver: "*"
+    table: rc-rc6-mce
+    file: /lib/udev/rc_keymaps/rc-rc6-mce
+    description: catch all for other rc-rc6-mce receivers
+
+  - driver: "*"
+    table: rc-hauppauge
+    file: /lib/udev/rc_keymaps/rc-hauppauge
+    description: catch all for Hauppauge cards
+
+  - driver: "*"
+    table: rc-imon-mce
+    file: /lib/udev/rc_keymaps/rc-imon-mce
+    description: catch all for imon mce receivers
+  - driver: "*"
+    table: rc-imon-pad
+    file: /lib/udev/rc_keymaps/rc-imon-pad
+    description: catch all for imon pad receivers
